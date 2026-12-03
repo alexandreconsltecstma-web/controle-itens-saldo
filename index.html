@@ -60,7 +60,10 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     <div class="card">
       <label>Ler QR Code (tire uma foto da etiqueta)</label>
       <input id="fileQr" type="file" accept="image/*" capture="environment">
-      <div class="muted" style="margin-top:6px">Se o aparelho não conseguir ler o QR, digite ou cole o código abaixo (ou use um leitor USB/Bluetooth, que funciona como teclado).</div>
+      <label>Ler os números impressos na etiqueta (foto)</label>
+      <input id="fileOcr" type="file" accept="image/*" capture="environment">
+      <div id="msgOcr"></div>
+      <div class="muted" style="margin-top:6px">Se o aparelho não conseguir ler o QR nem os números, digite ou cole o código abaixo (ou use um leitor USB/Bluetooth, que funciona como teclado).</div>
       <label>Código do item</label>
       <div class="row">
         <input id="codigo" placeholder="Ex.: 01720114" autocomplete="off">
@@ -227,6 +230,47 @@ $('fileQr').addEventListener('change', async e => {
     abrirCodigo(res[0].rawValue);
   } catch (err) {
     msgQr('Erro ao ler a imagem. Digite o código.', 'err');
+  }
+});
+
+/* ---------- leitura dos números impressos (OCR) ---------- */
+let tesseractPronto = null;
+function carregarTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (!tesseractPronto) tesseractPronto = new Promise((ok, falha) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = () => window.Tesseract ? ok(window.Tesseract) : falha(new Error('sem Tesseract'));
+    s.onerror = () => { tesseractPronto = null; falha(new Error('biblioteca bloqueada')); };
+    document.head.append(s);
+  });
+  return tesseractPronto;
+}
+function msgOcr(t, k) { $('msgOcr').replaceChildren(h('div', { class: 'msg ' + k }, t)); }
+function candidatosNumeros(texto) {
+  const achados = [];
+  const tokens = String(texto).replace(/[oO]/g, '0').match(/\d[\d.]{5,}\d/g) || [];
+  for (const t of tokens) {
+    const limpo = t.replace(/\.+$/, '');
+    for (const c of [limpo, limpo.replace(/\.+/g, '')]) if (porCodigo.has(c) && !achados.includes(c)) achados.push(c);
+  }
+  return achados;
+}
+$('fileOcr').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  msgOcr('Lendo os números da foto... pode levar alguns segundos.', 'ok');
+  try {
+    const T = await carregarTesseract();
+    const { data } = await T.recognize(f, 'eng');
+    const cands = candidatosNumeros(data.text);
+    if (!cands.length) { msgOcr('Não encontrei um código conhecido na foto. Tente uma foto mais nítida ou digite o código.', 'err'); return; }
+    if (cands.length === 1) { msgOcr('Código lido: ' + cands[0] + '.', 'ok'); abrirCodigo(cands[0]); return; }
+    msgOcr('Encontrei mais de um código. Escolha o item:', 'ok');
+    $('msgOcr').append(...cands.map(c => h('button', { class: 'btn sec', on: { click: () => abrirCodigo(c) } }, c)));
+  } catch (err) {
+    msgOcr('Não consegui ler os números aqui. Verifique a conexão ou digite o código.', 'err');
   }
 });
 
