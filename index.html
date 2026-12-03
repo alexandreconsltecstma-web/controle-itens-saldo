@@ -37,6 +37,11 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #e6e9ee;vertical-a
 .ok{background:#e3f5e8;color:#1d5c2d}
 .err{background:#fde3e3;color:#7a1d1d}
 .hide{display:none!important}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tile .n{font-size:24px;font-weight:700;color:#1f3b57}
+.tile .l{font-size:13px;color:#44505e;margin-top:2px}
+.tile.warn .n{color:#b4460f}
 textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 </style>
 </head>
@@ -45,6 +50,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   <h1>Controle de Itens com Saldo</h1>
   <nav>
     <button id="tabBusca" class="on">Buscar / QR</button>
+    <button id="tabPainel">Painel</button>
     <button id="tabLog">Atendimentos</button>
   </nav>
 </header>
@@ -69,6 +75,15 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     </div>
     <div id="lista"></div>
     <div id="detalhe"></div>
+  </section>
+
+  <section id="viewPainel" class="hide">
+    <div class="card"><div class="muted" id="periodoPainel"></div></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card scroll" style="margin-top:12px">
+      <strong>Por requisição</strong>
+      <div id="tabelaPainel"></div>
+    </div>
   </section>
 
   <section id="viewLog" class="hide">
@@ -117,11 +132,11 @@ for (const it of ITEMS) {
 }
 const CODIGOS = [...porCodigo.keys()];
 
-let retiradas = [];        // {id, c, l, d, u, q, req, atd, obs, data}
+let retiradas = [];        // {id, c, l, d, u, q, qreq, nr, req, atd, obs, data}
 let usandoBanco = false;
 let colDb = null;
-let atual = null;          // código aberto
-let flash = null;          // {t, k} mensagem de sucesso/erro
+let atual = null;
+let flash = null;
 
 const LS_KEY = 'controle-itens-retiradas-v1';
 function carregarLocal() { try { retiradas = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { retiradas = []; } }
@@ -132,16 +147,22 @@ const consumido = (c, l) => r4(retiradas
   .reduce((s, r) => s + Number(r.q), 0));
 const saldoLinha = it => r4(it.q - consumido(it.c, it.l));
 const saldoTotal = c => r4(porCodigo.get(c).reduce((s, it) => s + saldoLinha(it), 0));
+const requisitado = r => Number(r.qreq != null ? r.qreq : r.q);
+const naoLevado = r => r4(Math.max(0, requisitado(r) - Number(r.q)));
 
 /* ---------- navegação ---------- */
 function mostrar(v) {
   $('viewBusca').classList.toggle('hide', v !== 'busca');
+  $('viewPainel').classList.toggle('hide', v !== 'painel');
   $('viewLog').classList.toggle('hide', v !== 'log');
   $('tabBusca').classList.toggle('on', v === 'busca');
+  $('tabPainel').classList.toggle('on', v === 'painel');
   $('tabLog').classList.toggle('on', v === 'log');
+  if (v === 'painel') renderPainel();
   if (v === 'log') renderLog();
 }
 $('tabBusca').addEventListener('click', () => mostrar('busca'));
+$('tabPainel').addEventListener('click', () => mostrar('painel'));
 $('tabLog').addEventListener('click', () => mostrar('log'));
 
 /* ---------- busca ---------- */
@@ -184,7 +205,7 @@ function msgQr(t, k) { $('msgQr').replaceChildren(h('div', { class: 'msg ' + k }
 function abrirCodigo(raw) {
   const c = resolverCodigo(raw);
   if (!c) { msgQr('Código não encontrado: ' + String(raw).trim(), 'err'); return; }
-  msgQr('', 'ok'); $('msgQr').replaceChildren();
+  $('msgQr').replaceChildren();
   atual = c; flash = null;
   renderLista();
   renderDetalhe();
@@ -257,9 +278,13 @@ function mostrarFormRetirada() {
   const disponiveis = porCodigo.get(atual).filter(it => saldoLinha(it) > 0);
   if (!disponiveis.length) { box.append(h('div', { class: 'msg err' }, 'Sem saldo disponível para retirada.')); return; }
   box.append(
+    h('label', {}, 'Número da requisição *'),
+    h('input', { id: 'fNr', type: 'text', autocomplete: 'off' }),
     h('label', {}, 'Localização de onde sai o material'),
     h('select', { id: 'fLoc' }, disponiveis.map(it =>
       h('option', { value: it.l || '' }, (it.l || 'EM BRANCO') + ' — saldo ' + fmt(saldoLinha(it)) + ' ' + it.u))),
+    h('label', {}, 'Quantidade requisitada (deixe vazio se for igual à retirada)'),
+    h('input', { id: 'fQreq', type: 'number', step: 'any', min: '0', placeholder: 'Igual à retirada' }),
     h('label', {}, 'Quantidade retirada'),
     h('input', { id: 'fQtd', type: 'number', step: 'any', min: '0', value: '1' }),
     h('label', {}, 'Nome de quem está requisitando o material *'),
@@ -276,8 +301,11 @@ function mostrarFormRetirada() {
 function msgRet(t, k) { const b = $('msgRet'); if (b) b.replaceChildren(h('div', { class: 'msg ' + k }, t)); }
 
 async function confirmarRetirada() {
+  const nr = $('fNr').value.trim();
   const l = $('fLoc').value;
   const q = Number($('fQtd').value);
+  const qreqRaw = $('fQreq').value.trim();
+  const qreq = qreqRaw === '' ? null : Number(qreqRaw);
   const req = $('fReq').value.trim();
   const atd = $('fAtd').value.trim();
   const obs = $('fObs').value.trim();
@@ -285,25 +313,74 @@ async function confirmarRetirada() {
   const s = saldoLinha(it);
 
   let erro = null;
-  if (!(q > 0)) erro = 'Informe uma quantidade maior que zero.';
+  if (!nr) erro = 'Informe o número da requisição.';
+  else if (!(q > 0)) erro = 'Informe uma quantidade retirada maior que zero.';
   else if (q > s) erro = 'Quantidade maior que o saldo disponível (' + fmt(s) + ' ' + it.u + ').';
+  else if (qreq !== null && (isNaN(qreq) || qreq < 0)) erro = 'Quantidade requisitada inválida.';
   else if (!req) erro = 'Informe o nome de quem está requisitando o material.';
   else if (!atd) erro = 'Informe o nome de quem fez o atendimento.';
   if (erro) { msgRet(erro, 'err'); return; }
 
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const rec = { c: atual, l, d: it.d, u: it.u, q: r4(q), req, atd, obs, data: new Date().toISOString() };
+  const rec = { c: atual, l, d: it.d, u: it.u, nr, q: r4(q), qreq: qreq === null ? null : r4(qreq), req, atd, obs, data: new Date().toISOString() };
   try {
     if (usandoBanco) await colDb.doc(id).set(rec);
     retiradas.push({ ...rec, id });
     if (!usandoBanco) salvarLocal();
-    flash = { t: 'Retirada registrada: ' + fmt(rec.q) + ' ' + rec.u + ' de ' + atual + '.', k: 'ok' };
+    const nl = naoLevado({ ...rec });
+    flash = { t: 'Retirada registrada na requisição ' + nr + ': ' + fmt(rec.q) + ' ' + rec.u + ' de ' + atual + (nl > 0 ? ' (não levado: ' + fmt(nl) + ')' : '') + '.', k: 'ok' };
   } catch (err) {
     flash = { t: 'Não foi possível salvar a retirada. Tente novamente.', k: 'err' };
   }
   renderDetalhe();
   renderLista();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- painel ---------- */
+function renderPainel() {
+  const tiles = $('tiles');
+  tiles.replaceChildren();
+  const nrs = new Set(retiradas.map(r => r.nr).filter(Boolean));
+  const totReq = r4(retiradas.reduce((s, r) => s + requisitado(r), 0));
+  const totRet = r4(retiradas.reduce((s, r) => s + Number(r.q), 0));
+  const totNao = r4(retiradas.reduce((s, r) => s + naoLevado(r), 0));
+  const itensComSaldo = ITEMS.filter(it => saldoLinha(it) > 0).length;
+  const tile = (n, l, cls) => h('div', { class: 'tile ' + (cls || '') }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, l));
+  tiles.append(
+    tile(fmt(porCodigo.size), 'Itens cadastrados (códigos)'),
+    tile(fmt(itensComSaldo), 'Linhas de item com saldo'),
+    tile(fmt(nrs.size), 'Requisições'),
+    tile(fmt(retiradas.length), 'Atendimentos (retiradas)'),
+    tile(fmt(totReq), 'Quantidade requisitada'),
+    tile(fmt(totRet), 'Quantidade retirada'),
+    tile(fmt(totNao), 'Quantidade não levada', totNao > 0 ? 'warn' : '')
+  );
+  $('periodoPainel').textContent = 'Totais de todos os atendimentos registrados. Unidades podem variar por item (PC, UN, MT etc.).';
+
+  const porNr = new Map();
+  for (const r of retiradas) {
+    const k = r.nr || '(sem número)';
+    if (!porNr.has(k)) porNr.set(k, { nr: k, itens: new Set(), req: 0, ret: 0, nao: 0, n: 0, ultima: r.data });
+    const g = porNr.get(k);
+    g.itens.add(r.c); g.req += requisitado(r); g.ret += Number(r.q); g.nao += naoLevado(r); g.n++;
+    if (r.data > g.ultima) g.ultima = r.data;
+  }
+  const grupos = [...porNr.values()].sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)));
+  const box = $('tabelaPainel');
+  box.replaceChildren();
+  if (!grupos.length) { box.append(h('p', { class: 'muted' }, 'Nenhuma requisição registrada ainda.')); return; }
+  box.append(h('table', {},
+    h('thead', {}, h('tr', {}, ...['Requisição', 'Itens', 'Atend.', 'Requisitado', 'Retirado', 'Não levado'].map(t => h('th', {}, t)))),
+    h('tbody', {}, grupos.map(g => h('tr', {},
+      h('td', { class: 'code' }, g.nr),
+      h('td', {}, fmt(g.itens.size)),
+      h('td', {}, fmt(g.n)),
+      h('td', {}, fmt(r4(g.req))),
+      h('td', {}, fmt(r4(g.ret))),
+      h('td', {}, fmt(r4(g.nao)))
+    )))
+  ));
 }
 
 /* ---------- atendimentos ---------- */
@@ -316,13 +393,16 @@ function renderLog() {
   if (!lista.length) { box.append(h('p', { class: 'muted' }, 'Nenhum atendimento registrado.')); return; }
   box.append(h('table', {},
     h('thead', {}, h('tr', {},
-      ...['Data', 'Código', 'Descrição', 'Local', 'Qtd', 'Requisitante', 'Atendente', 'Obs.'].map(t => h('th', {}, t)))),
+      ...['Data', 'Requisição', 'Código', 'Descrição', 'Local', 'Requisitado', 'Retirado', 'Não levado', 'Requisitante', 'Atendente', 'Obs.'].map(t => h('th', {}, t)))),
     h('tbody', {}, lista.map(r => h('tr', {},
       h('td', {}, new Date(r.data).toLocaleString('pt-BR')),
+      h('td', {}, r.nr || ''),
       h('td', { class: 'code' }, r.c),
       h('td', {}, r.d),
       h('td', {}, r.l || 'EM BRANCO'),
+      h('td', {}, fmt(requisitado(r)) + ' ' + r.u),
       h('td', {}, fmt(r.q) + ' ' + r.u),
+      h('td', {}, fmt(naoLevado(r)) + ' ' + r.u),
       h('td', {}, r.req),
       h('td', {}, r.atd),
       h('td', {}, r.obs || '')
@@ -331,10 +411,11 @@ function renderLog() {
 }
 
 function textoCsv() {
-  const cab = ['data', 'codigo', 'descricao', 'local', 'quantidade', 'unidade', 'requisitante', 'atendente', 'observacao'];
+  const cab = ['data', 'requisicao', 'codigo', 'descricao', 'local', 'requisitada', 'retirada', 'nao_levada', 'unidade', 'requisitante', 'atendente', 'observacao'];
   const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const linhas = ordenadas().map(r => [new Date(r.data).toLocaleString('pt-BR'), r.c, r.d, r.l || 'EM BRANCO',
-    String(r.q).replace('.', ','), r.u, r.req, r.atd, r.obs || ''].map(esc).join(';'));
+  const num = v => String(v).replace('.', ',');
+  const linhas = ordenadas().map(r => [new Date(r.data).toLocaleString('pt-BR'), r.nr || '', r.c, r.d, r.l || 'EM BRANCO',
+    num(requisitado(r)), num(r.q), num(naoLevado(r)), r.u, r.req, r.atd, r.obs || ''].map(esc).join(';'));
   return [cab.join(';'), ...linhas].join('\n');
 }
 $('btnCopiar').addEventListener('click', async () => {
@@ -355,7 +436,7 @@ $('btnCopiar').addEventListener('click', async () => {
 /* ---------- armazenamento ---------- */
 function setStatus(t) { $('statusArmazenamento').textContent = t; }
 
-function renderTudo() { renderLista(); renderDetalhe(); renderLog(); }
+function renderTudo() { renderLista(); renderDetalhe(); renderLog(); renderPainel(); }
 
 async function iniciar() {
   carregarLocal();
