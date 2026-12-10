@@ -41,7 +41,16 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #e6e9ee;vertical-a
 .tile{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .tile .n{font-size:24px;font-weight:700;color:#1f3b57}
 .tile .l{font-size:13px;color:#44505e;margin-top:2px}
-.tile.warn .n{color:#b4460f}
+.tile{border:0}
+.tile.c1{background:linear-gradient(135deg,#2563eb,#60a5fa)}
+.tile.c2{background:linear-gradient(135deg,#059669,#34d399)}
+.tile.c3{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+.tile.c4{background:linear-gradient(135deg,#db2777,#f472b6)}
+.tile.c5{background:linear-gradient(135deg,#ea580c,#fb923c)}
+.tile.c6{background:linear-gradient(135deg,#0891b2,#22d3ee)}
+.tile.c7{background:linear-gradient(135deg,#dc2626,#f87171)}
+.tile[class*="c"] .n,.tile[class*="c"] .l{color:#fff}
+.tile[class*="c"] .l{opacity:.92}
 textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 </style>
 </head>
@@ -392,13 +401,13 @@ function renderPainel() {
   const itensComSaldo = ITEMS.filter(it => saldoLinha(it) > 0).length;
   const tile = (n, l, cls) => h('div', { class: 'tile ' + (cls || '') }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, l));
   tiles.append(
-    tile(fmt(porCodigo.size), 'Itens cadastrados (códigos)'),
-    tile(fmt(itensComSaldo), 'Linhas de item com saldo'),
-    tile(fmt(nrs.size), 'Requisições'),
-    tile(fmt(retiradas.length), 'Atendimentos (retiradas)'),
-    tile(fmt(totReq), 'Quantidade requisitada'),
-    tile(fmt(totRet), 'Quantidade retirada'),
-    tile(fmt(totNao), 'Quantidade não levada', totNao > 0 ? 'warn' : '')
+    tile(fmt(porCodigo.size), 'Itens cadastrados (códigos)', 'c1'),
+    tile(fmt(itensComSaldo), 'Linhas de item com saldo', 'c2'),
+    tile(fmt(nrs.size), 'Requisições', 'c3'),
+    tile(fmt(retiradas.length), 'Atendimentos (retiradas)', 'c4'),
+    tile(fmt(totReq), 'Quantidade requisitada', 'c5'),
+    tile(fmt(totRet), 'Quantidade retirada', 'c6'),
+    tile(fmt(totNao), 'Quantidade não levada', 'c7')
   );
   $('periodoPainel').textContent = 'Totais de todos os atendimentos registrados. Unidades podem variar por item (PC, UN, MT etc.).';
 
