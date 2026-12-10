@@ -92,6 +92,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
   <section id="viewPainel" class="hide">
     <div class="card"><div class="muted" id="periodoPainel"></div></div>
     <div class="tiles" id="tiles"></div>
+    <div id="graficos"></div>
     <div class="card scroll" style="margin-top:12px">
       <strong>Por requisição</strong>
       <div id="tabelaPainel"></div>
@@ -391,6 +392,45 @@ async function confirmarRetirada() {
 }
 
 /* ---------- painel ---------- */
+function svgEl(tag, attrs, ...kids) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+}
+function graficoPizza(partes) {
+  const total = partes.reduce((s, p) => s + p.valor, 0);
+  const svg = svgEl('svg', { viewBox: '0 0 200 200', width: '180', height: '180' });
+  if (total <= 0) { svg.append(svgEl('circle', { cx: 100, cy: 100, r: 90, fill: '#e5e7eb' })); return svg; }
+  let ang = -Math.PI / 2;
+  for (const p of partes) {
+    if (p.valor <= 0) continue;
+    const frac = p.valor / total;
+    if (frac >= 0.9999) { svg.append(svgEl('circle', { cx: 100, cy: 100, r: 90, fill: p.cor })); break; }
+    const a2 = ang + frac * 2 * Math.PI;
+    const x1 = 100 + 90 * Math.cos(ang), y1 = 100 + 90 * Math.sin(ang);
+    const x2 = 100 + 90 * Math.cos(a2), y2 = 100 + 90 * Math.sin(a2);
+    const grande = frac > 0.5 ? 1 : 0;
+    svg.append(svgEl('path', { d: 'M100,100 L' + x1 + ',' + y1 + ' A90,90 0 ' + grande + ' 1 ' + x2 + ',' + y2 + ' Z', fill: p.cor }));
+    ang = a2;
+  }
+  return svg;
+}
+function graficoBarras(itens) {
+  if (!itens.length) return h('p', { class: 'muted' }, 'Sem dados ainda.');
+  const max = Math.max(1, ...itens.map(i => i.valor));
+  const H = 28, W = 300, LBL = 120;
+  const svg = svgEl('svg', { viewBox: '0 0 ' + (W + LBL + 60) + ' ' + (itens.length * H + 8), width: '100%' });
+  itens.forEach((it, i) => {
+    const y = i * H + 4;
+    const w = (it.valor / max) * W;
+    svg.append(svgEl('text', { x: 0, y: y + 16, 'font-size': '12', fill: '#44505e' }, it.nome.slice(0, 18)));
+    svg.append(svgEl('rect', { x: LBL, y: y + 4, width: Math.max(w, 1), height: 18, rx: 4, fill: it.cor }));
+    svg.append(svgEl('text', { x: LBL + w + 4, y: y + 17, 'font-size': '12', fill: '#1c1f24' }, fmt(it.valor)));
+  });
+  return svg;
+}
+
 function renderPainel() {
   const tiles = $('tiles');
   tiles.replaceChildren();
@@ -420,6 +460,29 @@ function renderPainel() {
     if (r.data > g.ultima) g.ultima = r.data;
   }
   const grupos = [...porNr.values()].sort((a, b) => String(b.ultima).localeCompare(String(a.ultima)));
+  /* gráficos */
+  const PAL = ['#2563eb', '#059669', '#7c3aed', '#db2777', '#ea580c', '#0891b2', '#dc2626', '#ca8a04', '#4f46e5', '#16a34a'];
+  const porLoc = new Map();
+  for (const r of retiradas) { const k = r.l || 'EM BRANCO'; porLoc.set(k, (porLoc.get(k) || 0) + Number(r.q)); }
+  const topLoc = [...porLoc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10)
+    .map(([k, v], i) => ({ nome: k, valor: r4(v), cor: PAL[i % PAL.length] }));
+  const topReq = grupos.slice(0, 10).map((g, i) => ({ nome: 'Req. ' + g.nr, valor: r4(g.ret), cor: PAL[i % PAL.length] }));
+  const gBox = $('graficos');
+  gBox.replaceChildren();
+  if (!retiradas.length) {
+    gBox.append(h('div', { class: 'card muted' }, 'Os gráficos aparecem depois do primeiro atendimento.'));
+  } else {
+    gBox.append(
+      h('div', { class: 'card' },
+        h('strong', {}, 'Requisitado: retirado x não levado'),
+        h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px' },
+          graficoPizza([{ nome: 'Retirado', valor: totRet, cor: '#059669' }, { nome: 'Não levado', valor: totNao, cor: '#dc2626' }]),
+          h('div', { class: 'muted' }, 'Verde: retirado. Vermelho: não levado. Somas de unidades diferentes, então use como visão geral.'))),
+      h('div', { class: 'card' }, h('strong', {}, 'Quantidade retirada por requisição (até 10)'), graficoBarras(topReq)),
+      h('div', { class: 'card' }, h('strong', {}, 'Quantidade retirada por localização (até 10)'), graficoBarras(topLoc))
+    );
+  }
+
   const box = $('tabelaPainel');
   box.replaceChildren();
   if (!grupos.length) { box.append(h('p', { class: 'muted' }, 'Nenhuma requisição registrada ainda.')); return; }
