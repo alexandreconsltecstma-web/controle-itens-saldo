@@ -61,6 +61,7 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     <button id="tabBusca" class="on">Buscar / QR</button>
     <button id="tabPainel">Painel</button>
     <button id="tabLog">Atendimentos</button>
+    <button id="tabImp">Importar</button>
   </nav>
 </header>
 
@@ -109,6 +110,20 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
     </div>
     <div class="card scroll">
       <div id="tabelaLog"></div>
+    </div>
+  </section>
+  <section id="viewImp" class="hide">
+    <div class="card">
+      <strong>Importar planilha de itens</strong>
+      <div class="muted" style="margin-top:6px">Envie uma planilha (.xlsx ou .csv) com as colunas: Item, Descrição, Localização, Descrição Localização, Un, Qtd Líquida, Ob e Dep. Linhas com o mesmo código e localização são atualizadas; as demais são adicionadas.</div>
+      <label>Escolher planilha</label>
+      <input id="fileImp" type="file" accept=".xlsx,.xls,.csv">
+      <div id="msgImp"></div>
+      <div id="previaImp"></div>
+    </div>
+    <div class="card">
+      <strong>Linhas importadas</strong>
+      <div id="resumoImp" style="margin-top:8px"></div>
     </div>
   </section>
 </main>
@@ -168,15 +183,19 @@ function mostrar(v) {
   $('viewBusca').classList.toggle('hide', v !== 'busca');
   $('viewPainel').classList.toggle('hide', v !== 'painel');
   $('viewLog').classList.toggle('hide', v !== 'log');
+  $('viewImp').classList.toggle('hide', v !== 'imp');
+  $('tabImp').classList.toggle('on', v === 'imp');
   $('tabBusca').classList.toggle('on', v === 'busca');
   $('tabPainel').classList.toggle('on', v === 'painel');
   $('tabLog').classList.toggle('on', v === 'log');
   if (v === 'painel') renderPainel();
   if (v === 'log') renderLog();
+  if (v === 'imp') renderImp();
 }
 $('tabBusca').addEventListener('click', () => mostrar('busca'));
 $('tabPainel').addEventListener('click', () => mostrar('painel'));
 $('tabLog').addEventListener('click', () => mostrar('log'));
+$('tabImp').addEventListener('click', () => mostrar('imp'));
 
 /* ---------- busca ---------- */
 function renderLista() {
@@ -438,7 +457,7 @@ function renderPainel() {
   const totReq = r4(retiradas.reduce((s, r) => s + requisitado(r), 0));
   const totRet = r4(retiradas.reduce((s, r) => s + Number(r.q), 0));
   const totNao = r4(retiradas.reduce((s, r) => s + naoLevado(r), 0));
-  const itensComSaldo = ITEMS.filter(it => saldoLinha(it) > 0).length;
+  const itensComSaldo = [...porCodigo.values()].flat().filter(it => saldoLinha(it) > 0).length;
   const tile = (n, l, cls) => h('div', { class: 'tile ' + (cls || '') }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, l));
   tiles.append(
     tile(fmt(porCodigo.size), 'Itens cadastrados (códigos)', 'c1'),
@@ -549,13 +568,192 @@ $('btnCopiar').addEventListener('click', async () => {
   }
 });
 
+/* ---------- importação de planilha ---------- */
+const LS_IMP = 'controle-itens-importacao-v1';
+let IMPORTADOS = [];
+let impIds = [];
+let colCatDb = null;
+let previaImp = null;
+
+function carregarImportadoLocal() { try { IMPORTADOS = JSON.parse(localStorage.getItem(LS_IMP) || '[]'); } catch (e) { IMPORTADOS = []; } }
+
+/* catálogo = base embutida + linhas importadas (importadas substituem a base quando código e localização batem) */
+function aplicarCatalogo() {
+  const mapa = new Map();
+  for (const it of ITEMS) mapa.set(it.c + '|' + (it.l || ''), it);
+  for (const it of IMPORTADOS) mapa.set(it.c + '|' + (it.l || ''), { ...it, n: norm(it.c + ' ' + it.d) });
+  porCodigo.clear();
+  for (const it of mapa.values()) {
+    if (!it.n) it.n = norm(it.c + ' ' + it.d);
+    if (!porCodigo.has(it.c)) porCodigo.set(it.c, []);
+    porCodigo.get(it.c).push(it);
+  }
+  CODIGOS.length = 0;
+  CODIGOS.push(...porCodigo.keys());
+}
+
+function msgImp(t, k) { $('msgImp').replaceChildren(h('div', { class: 'msg ' + k }, t)); }
+
+let XLSX_PRONTO = null;
+function carregarXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!XLSX_PRONTO) XLSX_PRONTO = new Promise((ok, falha) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => window.XLSX ? ok(window.XLSX) : falha(new Error('sem XLSX'));
+    s.onerror = () => { XLSX_PRONTO = null; falha(new Error('biblioteca bloqueada')); };
+    document.head.append(s);
+  });
+  return XLSX_PRONTO;
+}
+
+const ALIAS = {
+  c: ['item', 'codigo', 'cod'],
+  d: ['descricao item', 'descricao', 'desc', 'descricao do item'],
+  l: ['localizacao', 'local'],
+  ld: ['descricao localizacao', 'desc localizacao', 'descricao local'],
+  u: ['un', 'unidade'],
+  q: ['qtd liquida', 'quantidade', 'qtd', 'saldo'],
+  o: ['ob', 'status', 'situacao'],
+  dep: ['dep', 'deposito']
+};
+const nh = s => norm(s).replace(/\s+/g, ' ').trim();
+function mapearCabecalho(linha) {
+  const cols = {};
+  const hs = linha.map(nh);
+  for (const campo of Object.keys(ALIAS)) {
+    const idx = hs.findIndex(x => ALIAS[campo].map(nh).includes(x));
+    if (idx >= 0) cols[campo] = idx;
+  }
+  return cols;
+}
+function extrairLinhas(matriz) {
+  let cab = -1, cols = null;
+  for (let i = 0; i < Math.min(matriz.length, 30); i++) {
+    const m = mapearCabecalho(matriz[i]);
+    if (m.c !== undefined && m.d !== undefined) { cab = i; cols = m; break; }
+  }
+  if (cab < 0) return { erro: 'Não encontrei as colunas Item e Descrição na planilha.' };
+  const out = [];
+  for (const r of matriz.slice(cab + 1)) {
+    const g = k => (cols[k] !== undefined ? r[cols[k]] : '');
+    let c = g('c');
+    if (typeof c === 'number') c = String(Math.round(c)).padStart(8, '0');
+    c = String(c ?? '').trim();
+    const d = String(g('d') ?? '').trim();
+    if (!c || !d) continue;
+    const qv = Number(String(g('q') ?? '').replace(',', '.'));
+    out.push({
+      c, d,
+      dep: String(g('dep') || '').trim().toUpperCase(),
+      l: String(g('l') ?? '').trim(),
+      ld: String(g('ld') ?? '').trim(),
+      u: String(g('u') || 'UN').trim(),
+      q: r4(isNaN(qv) ? 0 : qv),
+      o: String(g('o') || 'Ativo').trim()
+    });
+  }
+  return { linhas: out };
+}
+
+$('fileImp').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  msgImp('Lendo a planilha...', 'ok');
+  try {
+    const X = await carregarXlsx();
+    const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+    const matriz = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
+    const r = extrairLinhas(matriz);
+    if (r.erro) { msgImp(r.erro, 'err'); previaImp = null; $('previaImp').replaceChildren(); return; }
+    previaImp = r.linhas;
+    msgImp('Planilha lida. Confira a prévia abaixo antes de confirmar.', 'ok');
+    mostrarPrevia();
+  } catch (err) {
+    msgImp('Não consegui ler a planilha. Verifique o arquivo e tente de novo.', 'err');
+    previaImp = null;
+    $('previaImp').replaceChildren();
+  }
+});
+
+function mostrarPrevia() {
+  const box = $('previaImp');
+  box.replaceChildren();
+  if (!previaImp) return;
+  const existentes = new Set();
+  for (const lst of porCodigo.values()) for (const it of lst) existentes.add(it.c + '|' + (it.l || ''));
+  const codigos = new Set(previaImp.map(r => r.c));
+  const atualizam = previaImp.filter(r => existentes.has(r.c + '|' + (r.l || ''))).length;
+  const tile = (n, l, cls) => h('div', { class: 'tile ' + cls }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, l));
+  box.append(
+    h('div', { class: 'tiles', style: 'margin-top:12px' },
+      tile(fmt(previaImp.length), 'Linhas na planilha', 'c2'),
+      tile(fmt(codigos.size), 'Códigos diferentes', 'c1'),
+      tile(fmt(atualizam), 'Atualizam linhas existentes', 'c5'),
+      tile(fmt(previaImp.length - atualizam), 'Linhas novas', 'c3')
+    ),
+    h('div', { class: 'scroll' }, h('table', {},
+      h('thead', {}, h('tr', {}, ...['Código', 'Descrição', 'Local', 'Qtd', 'Un'].map(t => h('th', {}, t)))),
+      h('tbody', {}, previaImp.slice(0, 10).map(r => h('tr', {},
+        h('td', { class: 'code' }, r.c), h('td', {}, r.d), h('td', {}, r.l || 'EM BRANCO'), h('td', {}, fmt(r.q)), h('td', {}, r.u)))))),
+    h('button', { class: 'btn', on: { click: confirmarImportacao } }, 'Confirmar importação (' + fmt(previaImp.length) + ' linhas)'),
+    h('div', { id: 'msgConf' })
+  );
+}
+
+async function salvarImportacao(rows) {
+  if (usandoBanco) {
+    const partes = [];
+    for (let i = 0; i < rows.length; i += 500) partes.push(rows.slice(i, i + 500));
+    for (let i = 0; i < partes.length; i++) await colCatDb.doc('p' + i).set({ rows: partes[i] });
+    for (const id of impIds) if (Number(id.slice(1)) >= partes.length) await colCatDb.doc(id).delete();
+  } else {
+    localStorage.setItem(LS_IMP, JSON.stringify(rows));
+  }
+  IMPORTADOS = rows;
+  aplicarCatalogo();
+}
+
+async function confirmarImportacao() {
+  if (!previaImp) return;
+  const mapa = new Map(IMPORTADOS.map(r => [r.c + '|' + (r.l || ''), r]));
+  for (const r of previaImp) mapa.set(r.c + '|' + (r.l || ''), r);
+  try {
+    await salvarImportacao([...mapa.values()]);
+    previaImp = null;
+    $('previaImp').replaceChildren();
+    msgImp('Importação concluída. O catálogo foi atualizado.', 'ok');
+    renderTudo();
+  } catch (err) {
+    $('msgConf').replaceChildren(h('div', { class: 'msg err' }, 'Não foi possível salvar a importação. Tente de novo.'));
+  }
+}
+
+async function limparImportacao() {
+  try { await salvarImportacao([]); renderTudo(); msgImp('Linhas importadas removidas. O catálogo voltou à base original.', 'ok'); }
+  catch (err) { msgImp('Não foi possível limpar a importação. Tente de novo.', 'err'); }
+}
+
+function renderImp() {
+  const box = $('resumoImp');
+  box.replaceChildren();
+  if (!IMPORTADOS.length) { box.append(h('p', { class: 'muted' }, 'Nenhuma importação ainda.')); return; }
+  box.append(
+    h('p', {}, fmt(IMPORTADOS.length) + ' linhas importadas aplicadas ao catálogo.'),
+    h('button', { class: 'btn sec', on: { click: limparImportacao } }, 'Limpar linhas importadas')
+  );
+}
+
 /* ---------- armazenamento ---------- */
 function setStatus(t) { $('statusArmazenamento').textContent = t; }
 
-function renderTudo() { renderLista(); renderDetalhe(); renderLog(); renderPainel(); }
+function renderTudo() { renderLista(); renderDetalhe(); renderLog(); renderPainel(); renderImp(); }
 
 async function iniciar() {
   carregarLocal();
+  carregarImportadoLocal();
+  aplicarCatalogo();
   renderTudo();
   setStatus('Carregando armazenamento...');
   try {
@@ -566,6 +764,17 @@ async function iniciar() {
       colDb.onSnapshot(snap => {
         const docs = Array.isArray(snap) ? snap : (snap.docs || []);
         retiradas = docs.map(d => ({ ...(d.data ? d.data() : d), id: d.id }));
+        renderTudo();
+      });
+      colCatDb = db.collection('catalogo');
+      colCatDb.onSnapshot(snap => {
+        const docs = Array.isArray(snap) ? snap : (snap.docs || []);
+        const partes = docs.map(d => ({ id: d.id, ...(d.data ? d.data() : d) }))
+          .filter(p => /^p\d+$/.test(p.id))
+          .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+        impIds = partes.map(p => p.id);
+        IMPORTADOS = partes.flatMap(p => p.rows || []);
+        aplicarCatalogo();
         renderTudo();
       });
       setStatus('Atendimentos compartilhados: visíveis para quem tem acesso a esta página.');
