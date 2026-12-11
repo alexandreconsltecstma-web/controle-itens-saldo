@@ -82,6 +82,10 @@ textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font
       <div id="msgQr"></div>
     </div>
 
+    <div class="card">
+      <button class="btn" id="btnPlanilha">Adicionar planilha e atualizar o sistema</button>
+      <div class="muted" style="margin-top:6px">Escolha a planilha (.xlsx ou .csv). Você vê a prévia antes de confirmar.</div>
+    </div>
     <div id="blocoBusca" class="card">
       <label>Pesquisar por descrição ou código</label>
       <input id="busca" placeholder="Ex.: haste aterramento" autocomplete="off">
@@ -196,6 +200,7 @@ $('tabBusca').addEventListener('click', () => mostrar('busca'));
 $('tabPainel').addEventListener('click', () => mostrar('painel'));
 $('tabLog').addEventListener('click', () => mostrar('log'));
 $('tabImp').addEventListener('click', () => mostrar('imp'));
+$('btnPlanilha').addEventListener('click', () => { mostrar('imp'); $('fileImp').click(); });
 
 /* ---------- busca ---------- */
 function renderLista() {
