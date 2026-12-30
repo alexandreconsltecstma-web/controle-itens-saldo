@@ -90,22 +90,20 @@ nav{grid-template-columns:repeat(5,1fr)}
 textarea.curto{min-height:64px;font-family:inherit;font-size:16px}
 .labels{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .etq-wrap{position:relative}
-.etq-x{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.etq{width:340px;max-width:100%;border:2px solid #000;background:#fff;color:#000;font-family:Calibri,Arial,sans-serif;font-size:12px;break-inside:avoid}
-.etq table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
-.etq td{border:1px solid #000;padding:3px 4px;vertical-align:middle;text-align:center;background:#fff;color:#000;overflow-wrap:anywhere}
+.etq-x{position:absolute;top:-12px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.etq{width:405px;max-width:100%;background:#fff;color:#000;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:16.5px;font-weight:700;break-inside:avoid}
+.etq table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0;font-size:inherit}
+.etq td{border:1px solid #000;padding:0 2px;vertical-align:middle;text-align:center;background:#fff;color:#000;overflow:hidden;white-space:nowrap;line-height:1.15}
 .etq tr:nth-child(even){background:none}
-.etq .mvlogo{font-weight:800;font-size:10px;color:#1f5d2a;line-height:1.15}
-.etq .area{font-weight:700;font-size:16px}
-.etq .porta{font-weight:700;font-size:14px}
-.etq .y{background:#ffff00;font-weight:700;font-size:14px}
-.etq .l{font-weight:700;font-size:12px}
-.etq .dsc{height:150px;font-weight:700;font-size:14px;line-height:1.25}
+.etq .r{text-align:right}
+.etq .lft{text-align:left}
+.etq .y{background:#ffff00}
+.etq .mvlogo{padding:0}
+.etq .mvlogo img{height:25px;width:auto;display:block;margin:0 auto}
+.etq .dsc{white-space:normal;line-height:1.25;padding:4px 6px}
 .etq .qrbox{display:flex;justify-content:center;margin-top:6px}
-.etq .qrbox img,.etq .qrbox canvas{width:84px!important;height:84px!important}
-.etq .bc{padding:4px}
-.etq .bc svg{width:100%;height:56px;display:block}
-.etq .bctxt{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:14px;padding:8px 0}
+.etq .qrbox img,.etq .qrbox canvas{width:42px!important;height:42px!important}
+.etq .cb{font-size:15px}
 .gridqr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .qrl{background:#fff;border:1px solid #d6dde6;border-top:4px solid var(--azul2);border-radius:12px;padding:12px 10px;text-align:center;break-inside:avoid}
 .qrl .qrbox{display:flex;justify-content:center;margin-bottom:8px}
@@ -221,14 +219,14 @@ textarea.curto{min-height:64px;font-family:inherit;font-size:16px}
     <div id="boxMvv">
       <div class="card noprint">
         <strong>Dados da etiqueta</strong>
-        <div class="muted" style="margin-top:4px">Mesmo formato da planilha de etiquetas. O código de barras e o QR Code levam a mesma linha: código + área + nota fiscal.</div>
+        <div class="muted" style="margin-top:4px">Igual à etiqueta da planilha ETIQUETAS MVV. O QR Code leva a mesma linha da última faixa: código + área + nota fiscal.</div>
         <div class="grid-form">
           <div><label>Área</label><input id="eArea" value="A1"></div>
           <div><label>Descrição da área</label><input id="eAreaDesc" value="PORTA PALETE"></div>
           <div><label>Código *</label><input id="eCod" value="71010516" inputmode="numeric"></div>
           <div><label>Und.</label><input id="eUnd" value="0"></div>
           <div class="full"><label>Descrição *</label><textarea id="eDesc" class="curto">PARAFUSO CORPO DIANTEIRO, C/2 PORCAS F10015ME65 WEIR</textarea></div>
-          <div><label>Quantidade</label><input id="eQuant" value="1"></div>
+          <div><label>Quantidade</label><input id="eQuant" value="01"></div>
           <div><label>Nota fiscal *</label><input id="eNf" value="497965" inputmode="numeric"></div>
           <div><label>Pedido (PC)</label><input id="ePc" value="70881"></div>
           <div><label>Conferente</label><input id="eConf" value="MARIO"></div>
@@ -904,8 +902,7 @@ function carregarScript(src, nome) {
 let libsEtq = null;
 function carregarLibsEtq() {
   if (!libsEtq) libsEtq = Promise.all([
-    carregarScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'QRCode'),
-    carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js', 'JsBarcode')
+    carregarScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'QRCode')
   ]).catch(err => { libsEtq = null; throw err; });
   return libsEtq;
 }
@@ -928,28 +925,24 @@ const ID_E = { area: 'eArea', areaDesc: 'eAreaDesc', cod: 'eCod', und: 'eUnd', d
 function lerEtq() { const e = {}; for (const k of CAMPOS_E) e[k] = $(ID_E[k]).value.trim(); return e; }
 function msgE(id, t, k) { $(id).replaceChildren(h('div', { class: 'msg ' + k }, t)); }
 
+const LOGO_MVV = 'data:image/jpeg;base64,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';
 function montarEtq(e, i) {
   const td = (txt, cls, cs) => h('td', { class: cls, colspan: cs }, txt);
   const qr = h('div', { class: 'qrbox' });
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const bc = h('td', { class: 'bc', colspan: 7 }, svg);
-  const tab = h('table', {},
-    h('colgroup', {}, ...[14, 22, 7, 6, 25, 10, 16].map(w => h('col', { style: 'width:' + w + '%' }))),
-    h('tbody', {},
-      h('tr', {}, td(h('span', {}, 'MINERAÇÃO', h('br'), 'VALE VERDE'), 'mvlogo', 2), td(e.area, 'area', 2), td(e.areaDesc, 'porta', 3)),
-      h('tr', {}, td('Cód:', 'l'), td(e.cod, 'y', 4), td('Und.', 'l'), td(e.und, 'y')),
-      h('tr', {}, td('Desc.:', 'l'), h('td', { class: 'dsc', colspan: 6 }, h('div', {}, e.desc), qr)),
-      h('tr', {}, td('Quant:', 'l'), td(e.quant, 'y'), td('NF', 'l', 2), td(e.nf, 'y'), td('PC', 'l'), td(e.pc, 'y')),
-      h('tr', {}, td('Conf.:', 'l'), td(e.conf, 'y', 3), td('Data:', 'l'), td(e.data, '', 2)),
-      h('tr', {}, td('Local:', 'l'), td(e.local, '', 6)),
-      h('tr', {}, bc)
-    ));
   const linha = linhaCodigo(e);
-  qrEm(qr, linha, 84);
-  if (typeof JsBarcode !== 'undefined') {
-    try { JsBarcode(svg, linha, { format: 'CODE39', displayValue: true, fontSize: 14, height: 40, margin: 0, width: 1.3, font: 'Arial', fontOptions: 'bold' }); }
-    catch (err) { bc.replaceChildren(h('div', { class: 'bctxt' }, '*' + linha + '*')); }
-  } else bc.replaceChildren(h('div', { class: 'bctxt' }, '*' + linha + '*'));
+  /* mesmas larguras (colunas B a H) e alturas de linha da planilha ETIQUETAS MVV */
+  const tab = h('table', {},
+    h('colgroup', {}, ...[54, 89, 26, 21, 97, 39, 79].map(w => h('col', { style: 'width:' + (w / 4.05).toFixed(2) + '%' }))),
+    h('tbody', {},
+      h('tr', { style: 'height:28px' }, h('td', { class: 'mvlogo', colspan: 2 }, h('img', { src: LOGO_MVV, alt: 'Mineração Vale Verde' })), td(e.area, '', 2), td(e.areaDesc, '', 3)),
+      h('tr', { style: 'height:22px' }, td('Cód:', 'r'), td(e.cod, 'y', 4), td('Und.', 'lft'), td(e.und, '')),
+      h('tr', { style: 'height:160px' }, td('Desc.:', 'r'), h('td', { class: 'dsc', colspan: 6 }, h('div', {}, e.desc), qr)),
+      h('tr', { style: 'height:19px' }, td('Quant:', 'r'), td(e.quant, 'y'), td('NF', ''), td(e.nf, 'y', 2), td('PC', ''), td(e.pc, 'y')),
+      h('tr', { style: 'height:19px' }, td('Conf.:', 'r'), td(e.conf, 'y', 3), td('Data:', ''), td(e.data, '', 2)),
+      h('tr', { style: 'height:19px' }, td('Local:', 'r'), td(e.local, '', 6)),
+      h('tr', { style: 'height:19px' }, td('*' + linha + '*', 'cb', 7))
+    ));
+  qrEm(qr, linha, 100);
   return h('div', { class: 'etq-wrap' }, h('div', { class: 'etq' }, tab),
     h('button', { class: 'etq-x noprint', title: 'Tirar da lista', on: { click: () => { etiquetas.splice(i, 1); salvarEtq(); desenharEtq(); } } }, '×'));
 }
@@ -1059,7 +1052,7 @@ $('segMvv').addEventListener('click', () => trocarSeg('mvv'));
 $('segQr').addEventListener('click', () => trocarSeg('qr'));
 async function abrirEtiquetas() {
   try { await carregarLibsEtq(); }
-  catch (err) { msgE('eMsg', 'Não consegui carregar o gerador de QR Code e código de barras. Verifique a internet e abra a aba de novo.', 'err'); }
+  catch (err) { msgE('eMsg', 'Não consegui carregar o gerador de QR Code. Verifique a internet e abra a aba de novo.', 'err'); }
   if (segAtual === 'mvv') desenharEtq(); else desenharQr();
 }
 
