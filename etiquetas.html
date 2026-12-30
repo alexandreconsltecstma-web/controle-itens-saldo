@@ -5,48 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas QR por Item</title>
 <style>
+:root{--azul:#173a5e;--azul2:#1f4f7d;--fundo:#f2f5f9;--texto:#17212b;--cinza:#5b6776}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f5f7;color:#1c1f24;font-size:15px}
-header{background:#1f3b57;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0}
-main{padding:12px;max-width:1000px;margin:0 auto}
-.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
-input{width:100%;padding:12px;font-size:16px;border:1px solid #c9ced6;border-radius:8px;background:#fff}
-.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
-.btn{padding:10px 16px;border:0;border-radius:8px;background:#1f3b57;color:#fff;font-size:15px}
-.btn:disabled{background:#aab3bf}
-.muted{color:#6b7480;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.lbl{background:#fff;border:1px solid #d6dbe2;border-radius:10px;padding:10px;text-align:center;break-inside:avoid}
-.qr{display:flex;justify-content:center;margin-bottom:6px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--fundo);color:var(--texto);font-size:15px;line-height:1.45}
+header{background:linear-gradient(135deg,#123150 0%,#1f4f7d 100%);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(10,30,55,.25)}
+.topo{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{flex:0 0 40px;height:40px;border-radius:11px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.logo svg{width:24px;height:24px}
+header h1{font-size:19px;margin:0;font-weight:700}
+.sub{font-size:13px;opacity:.8}
+.lnk{margin-left:auto;color:#fff;text-decoration:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.14);padding:9px 12px;border-radius:10px;white-space:nowrap}
+.lnk:hover{background:rgba(255,255,255,.24)}
+main{padding:16px 12px 32px;max-width:1040px;margin:0 auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #e6ebf1;box-shadow:0 1px 3px rgba(16,38,64,.05)}
+input{width:100%;padding:12px 13px;font-size:16px;border:1.5px solid #cfd7e1;border-radius:10px;background:#fff;font-family:inherit}
+input:focus{outline:0;border-color:var(--azul2);box-shadow:0 0 0 3px rgba(31,79,125,.15)}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.btn{padding:10px 16px;border:0;border-radius:10px;background:var(--azul);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{background:#b8c2cf;cursor:default;filter:none}
+.btn.sec{background:#e8f0f8;color:var(--azul)}
+.muted{color:var(--cinza);font-size:13px}
+.dica{margin-top:12px;padding:10px 12px;background:#f1f6fb;border-radius:10px;border-left:4px solid var(--azul2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.lbl{background:#fff;border:1px solid #d6dde6;border-top:4px solid var(--azul2);border-radius:12px;padding:12px 10px;text-align:center;break-inside:avoid;box-shadow:0 1px 3px rgba(16,38,64,.06)}
+.qr{display:flex;justify-content:center;margin-bottom:8px}
 .qr img,.qr canvas{width:128px!important;height:128px!important}
-.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:15px}
-.desc{font-size:12px;line-height:1.3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.loc{font-size:11px;color:#44505e;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.msg{padding:10px;border-radius:8px;background:#fde3e3;color:#7a1d1d}
+.code{font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;font-weight:700;font-size:16px;color:var(--azul);letter-spacing:.4px}
+.desc{font-size:12.5px;line-height:1.3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.loc{font-size:11px;color:#44505e;margin-top:6px;padding-top:6px;border-top:1px dashed #d6dde6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg{padding:11px 13px;border-radius:10px;background:#fdeaea;color:#8b1c1c;border:1px solid #f5c2c2;margin-bottom:12px}
+@media (max-width:420px){header h1{font-size:17px}.sub{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.qr img,.qr canvas{width:110px!important;height:110px!important}.lbl{padding:10px 6px}}
 @media print{
   header,.noprint{display:none!important}
   body{background:#fff}
   main{padding:0;max-width:none}
   .card{box-shadow:none;margin:0}
   .grid{grid-template-columns:repeat(3,1fr);gap:6mm}
-  .lbl{border:1px solid #000;padding:4mm}
+  .lbl{border:1px solid #000;border-top:1px solid #000;box-shadow:none;padding:4mm}
+  .code{color:#000}
 }
 </style>
 </head>
 <body>
-<header><h1>Etiquetas QR por Item</h1></header>
+<header>
+  <div class="topo">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
+    <div><h1>Etiquetas QR por Item</h1><div class="sub">Uma etiqueta para cada código do catálogo</div></div>
+    <a class="lnk" href="index.html">← Controle</a>
+  </div>
+</header>
 <main>
   <div class="card noprint">
     <input id="busca" placeholder="Pesquisar por código ou descrição" autocomplete="off">
     <div class="bar">
       <span id="info" class="muted"></span>
       <span>
-        <button class="btn" id="prev">Anterior</button>
-        <button class="btn" id="next">Próxima</button>
+        <button class="btn sec" id="prev">← Anterior</button>
+        <button class="btn" id="next">Próxima →</button>
       </span>
     </div>
-    <div class="muted" style="margin-top:8px">Para imprimir, use Imprimir do navegador: a impressão direta não funciona nesta página. Cada etiqueta traz o código do item, que é o que a página de controle lê.</div>
+    <div class="muted dica">Para imprimir, use a opção Imprimir do navegador (Ctrl+P no computador). Cada etiqueta traz o código do item, que é o que a página de controle lê.</div>
   </div>
   <div id="erro"></div>
   <div id="grid" class="grid"></div>
