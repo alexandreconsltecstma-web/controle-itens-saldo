@@ -126,7 +126,9 @@ textarea.curto{min-height:64px;font-family:inherit;font-size:16px}
   .etq-x{display:none}
   #eLista .etq-wrap{display:inline-block;vertical-align:top;zoom:.8;margin:0 6mm 6mm 0;break-inside:avoid;page-break-inside:avoid}
   #eLista .etq{zoom:1!important}
-  body[data-fmt=term] #eLista .etq-wrap{display:block;margin:0 auto;break-after:page;page-break-after:always}
+  body[data-fmt=term] #eLista .etq-wrap{display:flex;align-items:center;justify-content:center;width:100mm;height:70mm;margin:0;zoom:1;overflow:hidden;break-after:page;page-break-after:always}
+  body[data-fmt=term] #eLista .etq{zoom:.84!important}
+  .flash{animation:none!important;box-shadow:none!important}
   body[data-fmt=term] #eLista .etq-wrap:last-child{break-after:auto;page-break-after:auto}
   .gridqr{grid-template-columns:repeat(3,1fr);gap:5mm}
   .qrl{border:1px solid #000;border-top:1px solid #000}
@@ -318,7 +320,7 @@ summary{padding:10px 0;min-height:44px}
         <span class="acoes" style="margin:0">
           <button class="btn sec" id="eLimpar">Limpar lista</button>
           <label for="eFmt" class="vh">Formato de impressão</label>
-          <select id="eFmt" title="Formato de impressão"><option value="a4">Folha A4 (várias por folha)</option><option value="term">Impressora de etiqueta (1 por página)</option></select>
+          <select id="eFmt" title="Formato de impressão"><option value="a4">Folha A4 (várias por folha)</option><option value="term">Impressora de etiqueta 100 × 70 mm</option></select>
           <button class="btn dest" id="ePrint">Imprimir</button>
         </span>
       </div>
@@ -1225,7 +1227,7 @@ function aplicarFmt() {
   document.body.dataset.fmt = fmt;
   let s = $('pgStyle');
   if (!s) { s = h('style', { id: 'pgStyle' }); document.head.append(s); }
-  s.textContent = fmt === 'term' ? '@page{margin:0}' : '@page{size:A4 portrait;margin:8mm}';
+  s.textContent = fmt === 'term' ? '@page{size:100mm 70mm;margin:0}' : '@page{size:A4 portrait;margin:8mm}';
 }
 $('eFmt').addEventListener('change', () => { try { localStorage.setItem(LS_FMT, $('eFmt').value); } catch (e) {} aplicarFmt(); });
 addEventListener('beforeprint', aplicarFmt);
