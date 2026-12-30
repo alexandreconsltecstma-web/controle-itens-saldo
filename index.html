@@ -78,6 +78,54 @@ footer{text-align:center;color:var(--cinza);font-size:12px;padding:8px 16px 28px
 @media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:860px){.tiles{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:420px){header h1{font-size:17px}.sub{display:none}nav button{font-size:13px;padding:10px 2px}.lnk{padding:8px 10px;font-size:13px}main{padding:12px 10px 28px}.card{padding:14px}}
+
+nav{grid-template-columns:repeat(5,1fr)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#e8eef5;padding:4px;border-radius:12px;margin-bottom:14px}
+.seg button{border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:700;color:#3a4756;font-size:14px;cursor:pointer;font-family:inherit}
+.seg button.on{background:#fff;color:var(--azul);box-shadow:0 1px 4px rgba(16,38,64,.15)}
+.grid-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 10px}
+.grid-form .full{grid-column:1/-1}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acoes .btn{width:auto;flex:1 1 160px;margin-top:0}
+textarea.curto{min-height:64px;font-family:inherit;font-size:16px}
+.labels{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.etq-wrap{position:relative}
+.etq-x{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.etq{width:340px;max-width:100%;border:2px solid #000;background:#fff;color:#000;font-family:Calibri,Arial,sans-serif;font-size:12px;break-inside:avoid}
+.etq table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
+.etq td{border:1px solid #000;padding:3px 4px;vertical-align:middle;text-align:center;background:#fff;color:#000;overflow-wrap:anywhere}
+.etq tr:nth-child(even){background:none}
+.etq .mvlogo{font-weight:800;font-size:10px;color:#1f5d2a;line-height:1.15}
+.etq .area{font-weight:700;font-size:16px}
+.etq .porta{font-weight:700;font-size:14px}
+.etq .y{background:#ffff00;font-weight:700;font-size:14px}
+.etq .l{font-weight:700;font-size:12px}
+.etq .dsc{height:150px;font-weight:700;font-size:14px;line-height:1.25}
+.etq .qrbox{display:flex;justify-content:center;margin-top:6px}
+.etq .qrbox img,.etq .qrbox canvas{width:84px!important;height:84px!important}
+.etq .bc{padding:4px}
+.etq .bc svg{width:100%;height:56px;display:block}
+.etq .bctxt{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:14px;padding:8px 0}
+.gridqr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.qrl{background:#fff;border:1px solid #d6dde6;border-top:4px solid var(--azul2);border-radius:12px;padding:12px 10px;text-align:center;break-inside:avoid}
+.qrl .qrbox{display:flex;justify-content:center;margin-bottom:8px}
+.qrl .qrbox img,.qrl .qrbox canvas{width:120px!important;height:120px!important}
+.qrl .d{font-size:12.5px;line-height:1.3;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qrl .lc{font-size:11px;color:#44505e;margin-top:6px;padding-top:6px;border-top:1px dashed #d6dde6}
+.pager{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.pager .btn{width:auto;margin:0;padding:10px 16px}
+@media (max-width:420px){nav{display:flex;flex-wrap:wrap}nav button{flex:1 1 auto;padding:9px 10px}.gridqr{grid-template-columns:repeat(2,1fr);gap:8px}.qrl .qrbox img,.qrl .qrbox canvas{width:104px!important;height:104px!important}}
+@media print{
+  header,footer,.noprint,.seg{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card{border:0;box-shadow:none;margin:0;padding:0}
+  .labels{gap:5mm;justify-content:flex-start}
+  .etq-x{display:none}
+  .gridqr{grid-template-columns:repeat(3,1fr);gap:5mm}
+  .qrl{border:1px solid #000;border-top:1px solid #000}
+}
+.btn:disabled{background:#b8c2cf;color:#fff;cursor:default;filter:none}
 </style>
 </head>
 <body>
@@ -85,13 +133,14 @@ footer{text-align:center;color:var(--cinza);font-size:12px;padding:8px 16px 28px
   <div class="topo">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
     <div><h1>Controle de Itens com Saldo</h1><div class="sub">Saldo, localização e retiradas do almoxarifado</div></div>
-    <a class="lnk" href="etiquetas.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:5px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg>Etiquetas</a>
+    <a class="lnk" href="#etiquetas" id="lnkEtq"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:5px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg>Etiquetas</a>
   </div>
   <nav>
     <button id="tabBusca" class="on">Buscar</button>
     <button id="tabPainel">Painel</button>
     <button id="tabLog">Atendimentos</button>
     <button id="tabImp">Importar</button>
+    <button id="tabEtq">Etiquetas</button>
   </nav>
 </header>
 
@@ -162,6 +211,66 @@ footer{text-align:center;color:var(--cinza);font-size:12px;padding:8px 16px 28px
       <div id="resumoImp" style="margin-top:8px"></div>
     </div>
   </section>
+
+  <section id="viewEtq" class="hide">
+    <div class="seg noprint">
+      <button id="segMvv" class="on">Etiqueta MVV</button>
+      <button id="segQr">QR de todos os itens</button>
+    </div>
+
+    <div id="boxMvv">
+      <div class="card noprint">
+        <strong>Dados da etiqueta</strong>
+        <div class="muted" style="margin-top:4px">Mesmo formato da planilha de etiquetas. O código de barras e o QR Code levam a mesma linha: código + área + nota fiscal.</div>
+        <div class="grid-form">
+          <div><label>Área</label><input id="eArea" value="A1"></div>
+          <div><label>Descrição da área</label><input id="eAreaDesc" value="PORTA PALETE"></div>
+          <div><label>Código *</label><input id="eCod" value="71010516" inputmode="numeric"></div>
+          <div><label>Und.</label><input id="eUnd" value="0"></div>
+          <div class="full"><label>Descrição *</label><textarea id="eDesc" class="curto">PARAFUSO CORPO DIANTEIRO, C/2 PORCAS F10015ME65 WEIR</textarea></div>
+          <div><label>Quantidade</label><input id="eQuant" value="1"></div>
+          <div><label>Nota fiscal *</label><input id="eNf" value="497965" inputmode="numeric"></div>
+          <div><label>Pedido (PC)</label><input id="ePc" value="70881"></div>
+          <div><label>Conferente</label><input id="eConf" value="MARIO"></div>
+          <div><label>Data</label><input id="eData" value=""></div>
+          <div><label>Local</label><input id="eLocal" value="A1-03-108A"></div>
+        </div>
+        <div class="acoes">
+          <button class="btn" id="eAdd">Adicionar à lista</button>
+          <button class="btn dest" id="ePrint">Imprimir etiquetas</button>
+          <button class="btn sec" id="eLimpar">Limpar lista</button>
+        </div>
+        <div id="eMsg"></div>
+      </div>
+      <div class="card noprint">
+        <strong>Ou importar uma planilha</strong>
+        <div class="muted" style="margin-top:4px">Colunas: Área, Descrição Área, Código, Und, Descrição, Quantidade, Nota fiscal, Pedido, Conferente, Data e Local. O sistema cria uma etiqueta por linha.</div>
+        <label>Escolher planilha</label>
+        <input id="eFile" type="file" accept=".xlsx,.xls,.csv">
+        <div id="eFileMsg"></div>
+      </div>
+      <div class="muted noprint" id="eInfo" style="margin:0 0 10px"></div>
+      <div id="eLista" class="labels"></div>
+    </div>
+
+    <div id="boxQr" class="hide">
+      <div class="card noprint">
+        <strong>Etiqueta QR para cada item do catálogo</strong>
+        <div class="muted" style="margin-top:4px">O QR contém só o código do item, o mesmo que a aba Buscar lê.</div>
+        <label>Pesquisar por código ou descrição</label>
+        <input id="qBusca" autocomplete="off" placeholder="Ex.: barra chata">
+        <div class="pager">
+          <span id="qInfo" class="muted"></span>
+          <span style="display:flex;gap:8px">
+            <button class="btn sec" id="qPrev">← Anterior</button>
+            <button class="btn" id="qNext">Próxima →</button>
+          </span>
+        </div>
+        <button class="btn dest" id="qPrint">Imprimir esta página de etiquetas</button>
+      </div>
+      <div id="qGrid" class="gridqr"></div>
+    </div>
+  </section>
 </main>
 <footer>Controle de Itens com Saldo · funciona no celular e no computador, sem instalar nada</footer>
 
@@ -216,23 +325,19 @@ const requisitado = r => Number(r.qreq != null ? r.qreq : r.q);
 const naoLevado = r => r4(Math.max(0, requisitado(r) - Number(r.q)));
 
 /* ---------- navegação ---------- */
+const VIEWS = { busca: ['viewBusca', 'tabBusca'], painel: ['viewPainel', 'tabPainel'], log: ['viewLog', 'tabLog'], imp: ['viewImp', 'tabImp'], etq: ['viewEtq', 'tabEtq'] };
 function mostrar(v) {
-  $('viewBusca').classList.toggle('hide', v !== 'busca');
-  $('viewPainel').classList.toggle('hide', v !== 'painel');
-  $('viewLog').classList.toggle('hide', v !== 'log');
-  $('viewImp').classList.toggle('hide', v !== 'imp');
-  $('tabImp').classList.toggle('on', v === 'imp');
-  $('tabBusca').classList.toggle('on', v === 'busca');
-  $('tabPainel').classList.toggle('on', v === 'painel');
-  $('tabLog').classList.toggle('on', v === 'log');
+  for (const [k, [sec, tab]] of Object.entries(VIEWS)) {
+    $(sec).classList.toggle('hide', v !== k);
+    $(tab).classList.toggle('on', v === k);
+  }
   if (v === 'painel') renderPainel();
   if (v === 'log') renderLog();
   if (v === 'imp') renderImp();
+  if (v === 'etq') abrirEtiquetas();
 }
-$('tabBusca').addEventListener('click', () => mostrar('busca'));
-$('tabPainel').addEventListener('click', () => mostrar('painel'));
-$('tabLog').addEventListener('click', () => mostrar('log'));
-$('tabImp').addEventListener('click', () => mostrar('imp'));
+for (const k of Object.keys(VIEWS)) $(VIEWS[k][1]).addEventListener('click', () => mostrar(k));
+$('lnkEtq').addEventListener('click', e => { e.preventDefault(); mostrar('etq'); window.scrollTo({ top: 0 }); });
 $('btnPlanilha').addEventListener('click', () => { mostrar('imp'); $('fileImp').click(); });
 
 /* ---------- busca ---------- */
@@ -379,6 +484,7 @@ function renderDetalhe() {
       h('button', { class: 'btn warn', on: { click: mostrarFormRetirada } }, 'Retirar item (atendimento)'),
       h('div', { id: 'formRet' })
     ),
+    h('button', { class: 'btn', on: { click: () => etiquetaDoItem(atual) } }, 'Fazer etiqueta MVV deste item'),
     h('button', { class: 'btn sec', on: { click: voltarBusca } }, 'Voltar à busca')
   );
 }
@@ -783,6 +889,180 @@ function renderImp() {
   );
 }
 
+
+/* ---------- etiquetas ---------- */
+function carregarScript(src, nome) {
+  if (window[nome]) return Promise.resolve(window[nome]);
+  return new Promise((ok, falha) => {
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.onload = () => window[nome] ? ok(window[nome]) : falha(new Error('sem ' + nome));
+    sc.onerror = () => falha(new Error('biblioteca bloqueada'));
+    document.head.append(sc);
+  });
+}
+let libsEtq = null;
+function carregarLibsEtq() {
+  if (!libsEtq) libsEtq = Promise.all([
+    carregarScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', 'QRCode'),
+    carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js', 'JsBarcode')
+  ]).catch(err => { libsEtq = null; throw err; });
+  return libsEtq;
+}
+function qrEm(el, texto, tam) {
+  if (typeof QRCode === 'undefined') { el.textContent = texto; return; }
+  new QRCode(el, { text: texto, width: tam, height: tam, correctLevel: QRCode.CorrectLevel.M });
+}
+
+const LS_ETQ = 'controle-itens-etiquetas-v1';
+let etiquetas = [];
+try { etiquetas = JSON.parse(localStorage.getItem(LS_ETQ) || '[]'); } catch (e) { etiquetas = []; }
+const salvarEtq = () => { try { localStorage.setItem(LS_ETQ, JSON.stringify(etiquetas)); } catch (e) {} };
+const hoje = () => new Date().toLocaleDateString('pt-BR');
+$('eData').value = hoje();
+if (localStorage.getItem(LS_ETQ) === null) etiquetas = [lerEtqInicial()]; /* primeira visita: mostra o exemplo da planilha */
+function lerEtqInicial() { const ids = { area: 'eArea', areaDesc: 'eAreaDesc', cod: 'eCod', und: 'eUnd', desc: 'eDesc', quant: 'eQuant', nf: 'eNf', pc: 'ePc', conf: 'eConf', data: 'eData', local: 'eLocal' }; const e = {}; for (const k in ids) e[k] = $(ids[k]).value.trim(); return e; }
+const linhaCodigo = e => (e.cod + e.area + e.nf).replace(/\s+/g, '').toUpperCase();
+const CAMPOS_E = ['area', 'areaDesc', 'cod', 'und', 'desc', 'quant', 'nf', 'pc', 'conf', 'data', 'local'];
+const ID_E = { area: 'eArea', areaDesc: 'eAreaDesc', cod: 'eCod', und: 'eUnd', desc: 'eDesc', quant: 'eQuant', nf: 'eNf', pc: 'ePc', conf: 'eConf', data: 'eData', local: 'eLocal' };
+function lerEtq() { const e = {}; for (const k of CAMPOS_E) e[k] = $(ID_E[k]).value.trim(); return e; }
+function msgE(id, t, k) { $(id).replaceChildren(h('div', { class: 'msg ' + k }, t)); }
+
+function montarEtq(e, i) {
+  const td = (txt, cls, cs) => h('td', { class: cls, colspan: cs }, txt);
+  const qr = h('div', { class: 'qrbox' });
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const bc = h('td', { class: 'bc', colspan: 7 }, svg);
+  const tab = h('table', {},
+    h('colgroup', {}, ...[14, 22, 7, 6, 25, 10, 16].map(w => h('col', { style: 'width:' + w + '%' }))),
+    h('tbody', {},
+      h('tr', {}, td(h('span', {}, 'MINERAÇÃO', h('br'), 'VALE VERDE'), 'mvlogo', 2), td(e.area, 'area', 2), td(e.areaDesc, 'porta', 3)),
+      h('tr', {}, td('Cód:', 'l'), td(e.cod, 'y', 4), td('Und.', 'l'), td(e.und, 'y')),
+      h('tr', {}, td('Desc.:', 'l'), h('td', { class: 'dsc', colspan: 6 }, h('div', {}, e.desc), qr)),
+      h('tr', {}, td('Quant:', 'l'), td(e.quant, 'y'), td('NF', 'l', 2), td(e.nf, 'y'), td('PC', 'l'), td(e.pc, 'y')),
+      h('tr', {}, td('Conf.:', 'l'), td(e.conf, 'y', 3), td('Data:', 'l'), td(e.data, '', 2)),
+      h('tr', {}, td('Local:', 'l'), td(e.local, '', 6)),
+      h('tr', {}, bc)
+    ));
+  const linha = linhaCodigo(e);
+  qrEm(qr, linha, 84);
+  if (typeof JsBarcode !== 'undefined') {
+    try { JsBarcode(svg, linha, { format: 'CODE39', displayValue: true, fontSize: 14, height: 40, margin: 0, width: 1.3, font: 'Arial', fontOptions: 'bold' }); }
+    catch (err) { bc.replaceChildren(h('div', { class: 'bctxt' }, '*' + linha + '*')); }
+  } else bc.replaceChildren(h('div', { class: 'bctxt' }, '*' + linha + '*'));
+  return h('div', { class: 'etq-wrap' }, h('div', { class: 'etq' }, tab),
+    h('button', { class: 'etq-x noprint', title: 'Tirar da lista', on: { click: () => { etiquetas.splice(i, 1); salvarEtq(); desenharEtq(); } } }, '×'));
+}
+function desenharEtq() {
+  const box = $('eLista');
+  box.replaceChildren(...etiquetas.map(montarEtq));
+  $('eInfo').textContent = etiquetas.length
+    ? etiquetas.length + ' etiqueta(s) na lista. Toque no × para tirar uma etiqueta.'
+    : 'Nenhuma etiqueta na lista. Preencha os dados e toque em "Adicionar à lista".';
+}
+$('eAdd').addEventListener('click', () => {
+  const e = lerEtq();
+  if (!e.cod || !e.nf || !e.desc) { msgE('eMsg', 'Preencha código, descrição e nota fiscal.', 'err'); return; }
+  etiquetas.push(e); salvarEtq(); desenharEtq();
+  msgE('eMsg', 'Etiqueta adicionada.', 'ok');
+});
+$('eLimpar').addEventListener('click', () => {
+  if (etiquetas.length && !confirm('Tirar todas as ' + etiquetas.length + ' etiquetas da lista?')) return;
+  etiquetas = []; salvarEtq(); desenharEtq(); $('eMsg').replaceChildren();
+});
+$('ePrint').addEventListener('click', () => {
+  if (!etiquetas.length) { msgE('eMsg', 'Adicione pelo menos uma etiqueta antes de imprimir.', 'err'); return; }
+  window.print();
+});
+$('eFile').addEventListener('change', async ev => {
+  const f = ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  msgE('eFileMsg', 'Lendo a planilha...', 'ok');
+  try {
+    const X = await carregarXlsx();
+    const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+    const matriz = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
+    const A = { area: ['area'], areaDesc: ['descricao area', 'area desc', 'desc area'], cod: ['codigo', 'cod', 'item'],
+      und: ['und', 'unidade', 'un'], desc: ['descricao', 'desc', 'descricao item'], quant: ['quantidade', 'quant', 'qtd', 'qtde'],
+      nf: ['nota fiscal', 'nf', 'n nota fiscal'], pc: ['pedido', 'pc', 'pedido de compra'], conf: ['conferente', 'conf'],
+      data: ['data', 'data recebimento'], local: ['local', 'localizacao'] };
+    let cab = -1, col = null;
+    for (let i = 0; i < Math.min(matriz.length, 20); i++) {
+      const hs = matriz[i].map(nh); const c = {};
+      for (const k of CAMPOS_E) { const ix = hs.findIndex(x => A[k].includes(x)); if (ix >= 0) c[k] = ix; }
+      if (c.cod !== undefined && c.desc !== undefined && c.nf !== undefined) { cab = i; col = c; break; }
+    }
+    if (cab < 0) { msgE('eFileMsg', 'Não encontrei as colunas Código, Descrição e Nota fiscal.', 'err'); return; }
+    let n = 0;
+    for (const r of matriz.slice(cab + 1)) {
+      const e = {};
+      for (const k of CAMPOS_E) {
+        let v = col[k] !== undefined ? r[col[k]] : '';
+        if (v instanceof Date) v = v.toLocaleDateString('pt-BR');
+        else if (typeof v === 'number' && k !== 'quant' && k !== 'und') v = String(Math.round(v));
+        e[k] = String(v ?? '').trim();
+      }
+      if (!e.area) e.area = 'A1';
+      if (!e.cod || !e.nf || !e.desc) continue;
+      etiquetas.push(e); n++;
+    }
+    salvarEtq(); desenharEtq();
+    msgE('eFileMsg', n + ' etiqueta(s) adicionada(s) da planilha.', n ? 'ok' : 'err');
+  } catch (err) {
+    msgE('eFileMsg', 'Não consegui ler a planilha. Verifique o arquivo e a conexão.', 'err');
+  }
+});
+function etiquetaDoItem(c) {
+  const it = porCodigo.get(c)[0];
+  $('eCod').value = c; $('eDesc').value = it.d; $('eUnd').value = it.u || '';
+  $('eLocal').value = it.l || ''; $('eData').value = hoje();
+  mostrar('etq'); trocarSeg('mvv');
+  msgE('eMsg', 'Dados do item ' + c + ' preenchidos. Confira área, nota fiscal e pedido e toque em "Adicionar à lista".', 'ok');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* QR de todos os itens */
+const POR_PAG = 48;
+let qPag = 0;
+function desenharQr() {
+  const q = norm($('qBusca').value.trim());
+  const lista = [];
+  for (const c of CODIGOS) { const it = porCodigo.get(c)[0]; if (!q || it.n.includes(q)) lista.push(c); }
+  const total = Math.max(1, Math.ceil(lista.length / POR_PAG));
+  qPag = Math.min(Math.max(0, qPag), total - 1);
+  $('qGrid').replaceChildren(...lista.slice(qPag * POR_PAG, (qPag + 1) * POR_PAG).map(c => {
+    const its = porCodigo.get(c), it = its[0];
+    const qr = h('div', { class: 'qrbox' });
+    qrEm(qr, c, 120);
+    return h('div', { class: 'qrl' }, qr, h('div', { class: 'code' }, c),
+      h('div', { class: 'd' }, it.d + (it.o && it.o !== 'Ativo' ? ' (' + it.o + ')' : '')),
+      h('div', { class: 'lc' }, [...new Set(its.map(x => x.l || 'EM BRANCO'))].join(' · ')));
+  }));
+  $('qInfo').textContent = fmt(lista.length) + ' itens · página ' + (qPag + 1) + ' de ' + total;
+  $('qPrev').disabled = qPag === 0;
+  $('qNext').disabled = qPag >= total - 1;
+}
+$('qBusca').addEventListener('input', () => { qPag = 0; desenharQr(); });
+$('qPrev').addEventListener('click', () => { qPag--; desenharQr(); window.scrollTo({ top: 0 }); });
+$('qNext').addEventListener('click', () => { qPag++; desenharQr(); window.scrollTo({ top: 0 }); });
+$('qPrint').addEventListener('click', () => window.print());
+
+let segAtual = 'mvv';
+function trocarSeg(v) {
+  segAtual = v;
+  $('segMvv').classList.toggle('on', v === 'mvv'); $('segQr').classList.toggle('on', v === 'qr');
+  $('boxMvv').classList.toggle('hide', v !== 'mvv'); $('boxQr').classList.toggle('hide', v !== 'qr');
+  abrirEtiquetas();
+}
+$('segMvv').addEventListener('click', () => trocarSeg('mvv'));
+$('segQr').addEventListener('click', () => trocarSeg('qr'));
+async function abrirEtiquetas() {
+  try { await carregarLibsEtq(); }
+  catch (err) { msgE('eMsg', 'Não consegui carregar o gerador de QR Code e código de barras. Verifique a internet e abra a aba de novo.', 'err'); }
+  if (segAtual === 'mvv') desenharEtq(); else desenharQr();
+}
+
 /* ---------- armazenamento ---------- */
 function setStatus(t) { $('statusArmazenamento').textContent = t; }
 
@@ -825,6 +1105,7 @@ async function iniciar() {
   renderLog();
 }
 iniciar();
+if (/etiqueta/.test(location.hash)) mostrar('etq');
 </script>
 </body>
 </html>

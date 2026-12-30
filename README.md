@@ -1,10 +1,17 @@
 # Controle de Itens com Saldo
 
-Dois arquivos HTML, sem instalação: abra no navegador do celular ou do computador.
+Um site só, sem instalação: abra no navegador do celular ou do computador.
 
-- `index.html`: controle de itens. Lê o QR Code (ou digita o código), mostra saldo e localização, registra retiradas e lista os atendimentos.
-- `etiquetas.html`: gera uma etiqueta QR para cada item, com código, descrição e localização. Para imprimir, use Imprimir do navegador.
+- **Buscar**: lê o QR Code (ou digite o código), mostra saldo e localização e registra retiradas.
+- **Painel**: totais e gráficos das requisições.
+- **Atendimentos**: lista das retiradas, com cópia para planilha.
+- **Importar**: atualiza o catálogo a partir de uma planilha (.xlsx ou .csv).
+- **Etiquetas**:
+  - *Etiqueta MVV*: mesmo formato da planilha de etiquetas (área, código, descrição, quantidade, NF, PC, conferente, data e local). O código de barras e o QR Code levam a mesma linha: código + área + nota fiscal. Dá para preencher à mão, importar uma planilha ou gerar a partir de um item da busca.
+  - *QR de todos os itens*: uma etiqueta QR por código do catálogo. O QR contém só o código do item, o que a aba Buscar lê.
 
-O QR contém apenas o código do item, o mesmo usado na busca do `index.html`.
+Para imprimir, use os botões de impressão da aba Etiquetas (ou Imprimir do navegador): sai só a lista de etiquetas.
 
-Observação: quando aberto pelo GitHub, os atendimentos ficam salvos apenas no navegador de cada aparelho. A versão publicada pelo Claude tem armazenamento compartilhado.
+O endereço antigo `etiquetas.html` abre direto a aba Etiquetas.
+
+Observação: quando aberto pelo GitHub, os atendimentos e a lista de etiquetas ficam salvos apenas no navegador de cada aparelho.
